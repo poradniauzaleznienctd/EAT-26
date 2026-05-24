@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="pl">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>EAT-26 – formularz online</title>
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --panel: #ffffff;
+      --text: #1f2933;
+      --muted: #5c6975;
+      --line: #d7dde4;
+      --accent: #1f5f8b;
+      --accent-soft: #e8f1f9;
+      --danger-soft: #fff1f1;
+      --danger: #9f1d1d;
+      --ok-soft: #eef8f0;
+      --ok: #28633b;
+      --shadow: 0 10px 30px rgba(20, 35, 50, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    main {
+      width: min(1100px, calc(100% - 28px));
+      margin: 28px auto 48px;
+    }
+
+    header, section, .result-box {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    header {
+      padding: 28px;
+      margin-bottom: 18px;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 10px;
+      line-height: 1.2;
+    }
+
+    h1 { font-size: clamp(1.7rem, 2vw, 2.2rem); }
+    h2 { font-size: 1.25rem; }
+    h3 { font-size: 1.05rem; }
+
+    p { margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .small { font-size: 0.92rem; color: var(--muted); }
+
+    section {
+      padding: 22px;
+      margin: 18px 0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label.field-label {
+      font-weight: 650;
+      font-size: 0.95rem;
+    }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #fff;
+      color: var(--text);
+      font: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus, button:focus-visible {
+      outline: 3px solid rgba(31, 95, 139, 0.22);
+      outline-offset: 1px;
+    }
+
+    .question-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 16px;
+    }
+
+    .question-row {
+      display: grid;
+      grid-template-columns: minmax(250px, 1fr) minmax(500px, 1.6fr);
+      gap: 14px;
+      align-items: stretch;
+      padding: 13px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      background: #fff;
+    }
+
+    .question-text {
+      font-weight: 600;
+      display: flex;
+      gap: 8px;
+    }
+
+    .question-number {
+      min-width: 2.1em;
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .radio-grid {
+      display: grid;
+      grid-template-columns: repeat(6, minmax(86px, 1fr));
+      gap: 7px;
+    }
+
+    .radio-grid.two {
+      grid-template-columns: repeat(2, minmax(100px, 1fr));
+      max-width: 340px;
+    }
+
+    .radio-option {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 9px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      text-align: center;
+      min-height: 44px;
+      cursor: pointer;
+      user-select: none;
+      background: #fbfcfd;
+      font-size: 0.92rem;
+    }
+
+    .radio-option:hover { border-color: var(--accent); }
+    .radio-option input { margin: 0; }
+    .radio-option:has(input:checked) {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: #163c5b;
+      font-weight: 700;
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-weight: 750;
+      cursor: pointer;
+      font: inherit;
+    }
+
+    button.primary {
+      background: var(--accent);
+      color: #fff;
+    }
+
+    button.secondary {
+      background: #e9edf2;
+      color: var(--text);
+    }
+
+    button:hover { filter: brightness(0.97); }
+
+    .result-box {
+      margin-top: 20px;
+      padding: 22px;
+      display: none;
+    }
+
+    .result-box.show { display: block; }
+
+    .status {
+      display: inline-block;
+      padding: 8px 10px;
+      border-radius: 999px;
+      font-weight: 800;
+      margin-bottom: 12px;
+    }
+
+    .status.positive {
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+
+    .status.negative {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin: 12px 0 16px;
+    }
+
+    .summary-card {
+      border: 1px solid var(--line);
+      background: #fbfcfd;
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .summary-card strong {
+      display: block;
+      font-size: 1.15rem;
+      margin-top: 4px;
+    }
+
+    textarea {
+      min-height: 170px;
+      resize: vertical;
+      margin-top: 8px;
+      white-space: pre-wrap;
+    }
+
+    .error-box {
+      display: none;
+      border: 1px solid #f0b8b8;
+      background: var(--danger-soft);
+      color: var(--danger);
+      padding: 12px;
+      border-radius: 12px;
+      margin-top: 14px;
+      font-weight: 650;
+    }
+
+    .error-box.show { display: block; }
+
+    footer {
+      margin: 18px 4px 0;
+      color: var(--muted);
+      font-size: 0.86rem;
+    }
+
+    @media (max-width: 920px) {
+      .grid, .summary-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .question-row { grid-template-columns: 1fr; }
+      .radio-grid { grid-template-columns: repeat(3, minmax(92px, 1fr)); }
+    }
+
+    @media (max-width: 560px) {
+      main { width: min(100% - 16px, 1100px); margin-top: 10px; }
+      header, section, .result-box { border-radius: 14px; }
+      header, section, .result-box { padding: 16px; }
+      .grid, .summary-grid { grid-template-columns: 1fr; }
+      .radio-grid { grid-template-columns: 1fr 1fr; }
+      .radio-grid.two { grid-template-columns: 1fr 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>EAT-26 – formularz online</h1>
+      <p class="muted">Wypełnij wszystkie pozycje. Po kliknięciu „Pokaż wynik” formularz obliczy wynik EAT-26, podskale, BMI oraz kryteria dodatnie według załączonego klucza interpretacji. Dane nie są nigdzie wysyłane; obliczenia odbywają się wyłącznie w przeglądarce.</p>
+    </header>
+
+    <form id="eatForm" novalidate>
+      <section>
+        <h2>Dane osoby badanej</h2>
+        <div class="grid">
+          <div class="field">
+            <label class="field-label" for="code">Kod / inicjały / identyfikator</label>
+            <input id="code" type="text" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="sex">Płeć do progu BMI</label>
+            <select id="sex" required>
+              <option value="">— wybierz —</option>
+              <option value="K">K</option>
+              <option value="M">M</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="age">Wiek [lata]</label>
+            <input id="age" type="number" min="9" max="120" step="1" inputmode="numeric" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="height">Wzrost [cm]</label>
+            <input id="height" type="number" min="80" max="230" step="0.1" inputmode="decimal" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="weight">Aktualna masa ciała [kg]</label>
+            <input id="weight" type="number" min="15" max="300" step="0.1" inputmode="decimal" required />
+          </div>
+          <div class="field">
+            <label class="field-label" for="idealWeight">Idealna masa ciała [kg]</label>
+            <input id="idealWeight" type="number" min="15" max="300" step="0.1" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="highestWeight">Najwyższa masa ciała [kg]</label>
+            <input id="highestWeight" type="number" min="15" max="300" step="0.1" inputmode="decimal" />
+          </div>
+          <div class="field">
+            <label class="field-label" for="lowestWeight">Najniższa masa ciała [kg]</label>
+            <input id="lowestWeight" type="number" min="15" max="300" step="0.1" inputmode="decimal" />
+          </div>
+        </div>
+      </section>
+
+      <section>
+        <h2>Część A</h2>
+        <p class="small">Oceń, w jakim stopniu poniższe stwierdzenia opisują osobę badaną.</p>
+        <div id="partA" class="question-list"></div>
+      </section>
+
+      <section>
+        <h2>Część B</h2>
+        <p class="small">Oceń zachowania z ostatnich 6 miesięcy.</p>
+        <div id="partB" class="question-list"></div>
+      </section>
+
+      <section>
+        <h2>Wynik</h2>
+        <p class="small">Formułka poniżej jest tworzona w formie gotowej do skopiowania do dokumentacji medycznej.</p>
+        <div class="actions">
+          <button class="primary" type="button" id="calculateBtn">Pokaż wynik</button>
+          <button class="secondary" type="reset" id="resetBtn">Wyczyść formularz</button>
+        </div>
+        <div id="errorBox" class="error-box"></div>
+
+        <div id="resultBox" class="result-box" aria-live="polite">
+          <div id="status" class="status"></div>
+          <div class="summary-grid">
+            <div class="summary-card">Wynik całkowity EAT-26<strong id="totalScore">—</strong></div>
+            <div class="summary-card">BMI<strong id="bmiValue">—</strong></div>
+            <div class="summary-card">Spełnione kryteria<strong id="criteriaCount">—</strong></div>
+            <div class="summary-card">Część B dodatnia<strong id="behaviorStatus">—</strong></div>
+          </div>
+          <h3>Formułka do dokumentacji</h3>
+          <textarea id="note" readonly></textarea>
+          <div class="actions">
+            <button class="secondary" type="button" id="copyBtn">Kopiuj formułkę</button>
+          </div>
+          <p id="copyInfo" class="small" aria-live="polite"></p>
+        </div>
+      </section>
+    </form>
+
+    <footer>
+      Treść pozycji: polska adaptacja EAT-26, Rogoza, Brytek-Matera, Garner, 2016. Punktacja i progi interpretacyjne: EAT-26 Scoring and Interpretation, David M. Garner.
+    </footer>
+  </main>
+
+  <script>
+    const partAItems = [
+      "Jestem przerażony na myśl o byciu otyłym.",
+      "Unikam jedzenia, kiedy jestem głodny.",
+      "Myśli o jedzeniu bardzo mnie absorbują.",
+      "Zdarzają się chwile, podczas których zaczynam się objadać i nie mogę przestać.",
+      "Kroję jedzenie na małe kawałki.",
+      "Jestem świadomy wartości kalorycznej produktów, które jem.",
+      "Szczególnie unikam żywności o dużej zawartości węglowodanów (np. chleba, ryżu, ziemniaków).",
+      "Mam wrażenie, że inni woleliby, gdybym jadł więcej.",
+      "Wymiotuję po spożyciu posiłku.",
+      "Czuję się ogromnie winny po jedzeniu.",
+      "Jestem pochłonięty pragnieniem bycia chudszym.",
+      "Myślę o spalaniu kalorii podczas ćwiczeń.",
+      "Inni ludzie myślą, że jestem za chudy.",
+      "Jestem pochłonięty myślami o tłuszczu na moim ciele.",
+      "Zjedzenie posiłku zajmuje mi więcej czasu niż innym.",
+      "Unikam pokarmów zawierających cukier.",
+      "Jem dietetyczną żywność.",
+      "Mam poczucie, że jedzenie sprawuje kontrolę nad moim życiem.",
+      "Swoją samokontrolę demonstruję poprzez jedzenie.",
+      "Mam poczucie, że inni przymuszają mnie do jedzenia.",
+      "Poświęcam zbyt dużo czasu i myśli jedzeniu.",
+      "Po zjedzeniu słodyczy czuję się nieprzyjemnie.",
+      "Podejmuję działania mające na celu obniżenie masy mojego ciała.",
+      "Lubię, kiedy mój żołądek jest pusty.",
+      "Po jedzeniu odczuwam odruch wymiotny.",
+      "Próbowanie nowych potraw sprawia mi przyjemność."
+    ];
+
+    const partAOptions = [
+      { value: 1, label: "Nigdy" },
+      { value: 2, label: "Rzadko" },
+      { value: 3, label: "Czasami" },
+      { value: 4, label: "Często" },
+      { value: 5, label: "Zwykle" },
+      { value: 6, label: "Zawsze" }
+    ];
+
+    const behaviorOptions = [
+      { value: 1, label: "Nigdy" },
+      { value: 2, label: "1x w miesiącu lub rzadziej" },
+      { value: 3, label: "2–3x w miesiącu" },
+      { value: 4, label: "1x w tygodniu" },
+      { value: 5, label: "2–6x w tygodniu" },
+      { value: 6, label: "1x dziennie lub więcej" }
+    ];
+
+    const partBItems = [
+      { key: "A", text: "Objadać się czując, że możesz nie być w stanie przestać?", type: "freq" },
+      { key: "B", text: "Wymiotować, aby w ten sposób wpłynąć na swoją wagę lub sylwetkę?", type: "freq" },
+      { key: "C", text: "Stosować środki przeczyszczające, odchudzające lub moczopędne, aby kontrolować swoją wagę lub sylwetkę?", type: "freq" },
+      { key: "D", text: "Ćwiczyć dłużej niż 60 minut dziennie, aby schudnąć lub kontrolować wagę?", type: "freq" },
+      { key: "E", text: "Schudnąć 10 kg lub więcej?", type: "yesno" },
+      { key: "F", text: "Czy kiedykolwiek byłeś leczony z powodu zaburzeń odżywiania?", type: "yesno" }
+    ];
+
+    const subscales = {
+      dieting: [1, 6, 7, 10, 11, 12, 14, 16, 17, 22, 23, 24, 26],
+      bulimiaFoodPreoccupation: [3, 4, 9, 18, 21, 25],
+      oralControl: [2, 5, 8, 13, 15, 19, 20]
+    };
+
+    const underweightThresholds = {
+      K: { 9: 14.0, 10: 14.5, 11: 14.5, 12: 15.0, 13: 15.5, 14: 16.0, 15: 16.5, 16: 17.0, 17: 17.5, 18: 18.0, 19: 18.0, 20: 18.5, 21: 19.0 },
+      M: { 9: 14.0, 10: 14.5, 11: 15.0, 12: 15.0, 13: 16.0, 14: 16.5, 15: 17.0, 16: 17.5, 17: 18.0, 18: 18.5, 19: 19.0, 20: 19.5, 21: 20.0 }
+    };
+
+    const veryUnderweightThresholds = {
+      K: { 9: 13.5, 10: 14.0, 11: 14.0, 12: 14.5, 13: 15.0, 14: 15.5, 15: 16.0, 16: 16.5, 17: 17.0, 18: 17.5, 19: 17.5, 20: 17.5, 21: 18.5 },
+      M: { 9: 13.5, 10: 14.0, 11: 14.5, 12: 14.5, 13: 15.0, 14: 16.0, 15: 16.5, 16: 17.0, 17: 17.5, 18: 18.0, 19: 18.5, 20: 19.0, 21: 19.5 }
+    };
+
+    function renderRadioRow(container, prefix, number, text, options, twoColumns = false) {
+      const row = document.createElement("div");
+      row.className = "question-row";
+
+      const question = document.createElement("div");
+      question.className = "question-text";
+      const numberSpan = document.createElement("span");
+      numberSpan.className = "question-number";
+      numberSpan.textContent = number + ".";
+      const textSpan = document.createElement("span");
+      textSpan.textContent = text;
+      question.append(numberSpan, textSpan);
+
+      const radioGrid = document.createElement("div");
+      radioGrid.className = "radio-grid" + (twoColumns ? " two" : "");
+
+      options.forEach(opt => {
+        const label = document.createElement("label");
+        label.className = "radio-option";
+        const input = document.createElement("input");
+        input.type = "radio";
+        input.name = prefix + number;
+        input.value = String(opt.value);
+        input.required = true;
+        const span = document.createElement("span");
+        span.textContent = opt.label;
+        label.append(input, span);
+        radioGrid.appendChild(label);
+      });
+
+      row.append(question, radioGrid);
+      container.appendChild(row);
+    }
+
+    function renderPartA() {
+      const container = document.getElementById("partA");
+      partAItems.forEach((text, index) => {
+        renderRadioRow(container, "q", index + 1, text, partAOptions, false);
+      });
+    }
+
+    function renderPartB() {
+      const container = document.getElementById("partB");
+      partBItems.forEach(item => {
+        const options = item.type === "yesno"
+          ? [{ value: "tak", label: "Tak" }, { value: "nie", label: "Nie" }]
+          : behaviorOptions;
+        renderRadioRow(container, "b", item.key, item.text, options, item.type === "yesno");
+      });
+    }
+
+    function getCheckedValue(name) {
+      const selected = document.querySelector(`input[name="${name}"]:checked`);
+      return selected ? selected.value : null;
+    }
+
+    function scoreItem(itemNumber, answerValue) {
+      if (itemNumber === 26) {
+        if (answerValue === 1) return 3;
+        if (answerValue === 2) return 2;
+        if (answerValue === 3) return 1;
+        return 0;
+      }
+      if (answerValue === 6) return 3;
+      if (answerValue === 5) return 2;
+      if (answerValue === 4) return 1;
+      return 0;
+    }
+
+    function getNumericInput(id) {
+      const raw = document.getElementById(id).value.trim().replace(",", ".");
+      if (raw === "") return NaN;
+      return Number(raw);
+    }
+
+    function formatNumber(value, decimals = 1) {
+      if (!Number.isFinite(value)) return "—";
+      return value.toFixed(decimals).replace(".", ",");
+    }
+
+    function frequencyLabel(value) {
+      const found = behaviorOptions.find(opt => Number(opt.value) === Number(value));
+      return found ? found.label : "—";
+    }
+
+    function ageKey(age) {
+      if (!Number.isFinite(age) || age < 9) return null;
+      if (age >= 21) return 21;
+      return Math.floor(age);
+    }
+
+    function getBmiThresholds(sex, age) {
+      const key = ageKey(age);
+      if (!key || !underweightThresholds[sex]) return null;
+      return {
+        underweight: underweightThresholds[sex][key],
+        veryUnderweight: veryUnderweightThresholds[sex][key],
+        ageKey: key
+      };
+    }
+
+    function grammarCriteria(n) {
+      if (n === 1) return "kryterium";
+      if (n >= 2 && n <= 4) return "kryteria";
+      return "kryteriów";
+    }
+
+    function validateForm() {
+      const missing = [];
+      const sex = document.getElementById("sex").value;
+      const age = getNumericInput("age");
+      const height = getNumericInput("height");
+      const weight = getNumericInput("weight");
+
+      if (!sex) missing.push("płeć");
+      if (!Number.isFinite(age) || age < 9) missing.push("wiek co najmniej 9 lat");
+      if (!Number.isFinite(height) || height <= 0) missing.push("wzrost");
+      if (!Number.isFinite(weight) || weight <= 0) missing.push("aktualna masa ciała");
+
+      for (let i = 1; i <= 26; i++) {
+        if (!getCheckedValue("q" + i)) missing.push("część A, pytanie " + i);
+      }
+      ["A", "B", "C", "D", "E", "F"].forEach(letter => {
+        if (!getCheckedValue("b" + letter)) missing.push("część B, pytanie " + letter);
+      });
+
+      return missing;
+    }
+
+    function calculate() {
+      const errorBox = document.getElementById("errorBox");
+      const missing = validateForm();
+      if (missing.length) {
+        errorBox.textContent = "Uzupełnij brakujące pola: " + missing.join(", ") + ".";
+        errorBox.classList.add("show");
+        document.getElementById("resultBox").classList.remove("show");
+        return;
+      }
+      errorBox.classList.remove("show");
+
+      const answers = {};
+      const itemScores = {};
+      let total = 0;
+      for (let i = 1; i <= 26; i++) {
+        const value = Number(getCheckedValue("q" + i));
+        answers[i] = value;
+        itemScores[i] = scoreItem(i, value);
+        total += itemScores[i];
+      }
+
+      const dieting = subscales.dieting.reduce((sum, i) => sum + itemScores[i], 0);
+      const bulimia = subscales.bulimiaFoodPreoccupation.reduce((sum, i) => sum + itemScores[i], 0);
+      const oral = subscales.oralControl.reduce((sum, i) => sum + itemScores[i], 0);
+
+      const sex = document.getElementById("sex").value;
+      const sexText = sex === "K" ? "K" : "M";
+      const age = getNumericInput("age");
+      const height = getNumericInput("height");
+      const weight = getNumericInput("weight");
+      const bmi = weight / Math.pow(height / 100, 2);
+      const thresholds = getBmiThresholds(sex, age);
+      const bmiCriterion = thresholds ? bmi <= thresholds.underweight : false;
+      const veryUnder = thresholds ? bmi <= thresholds.veryUnderweight : false;
+
+      const bA = Number(getCheckedValue("bA"));
+      const bB = Number(getCheckedValue("bB"));
+      const bC = Number(getCheckedValue("bC"));
+      const bD = Number(getCheckedValue("bD"));
+      const bE = getCheckedValue("bE") === "tak";
+      const bF = getCheckedValue("bF") === "tak";
+
+      const behaviorPositive = [];
+      if (bA >= 3) behaviorPositive.push("objadanie się z poczuciem możliwej utraty kontroli (" + frequencyLabel(bA) + ")");
+      if (bB >= 2) behaviorPositive.push("wymioty w celu wpływu na wagę lub sylwetkę (" + frequencyLabel(bB) + ")");
+      if (bC >= 2) behaviorPositive.push("stosowanie środków przeczyszczających, odchudzających lub moczopędnych w celu kontroli wagi lub sylwetki (" + frequencyLabel(bC) + ")");
+      if (bD >= 6) behaviorPositive.push("ćwiczenia dłużej niż 60 minut dziennie w celu schudnięcia lub kontroli wagi (" + frequencyLabel(bD) + ")");
+      if (bE) behaviorPositive.push("spadek masy ciała o ≥10 kg w ostatnich 6 miesiącach");
+
+      const eatCriterion = total >= 20;
+      const behaviorCriterion = behaviorPositive.length > 0;
+
+      const positiveCriteria = [];
+      if (eatCriterion) positiveCriteria.push("wynik EAT-26 ≥20 pkt");
+      if (bmiCriterion) positiveCriteria.push("BMI na poziomie niskiej masy ciała wg tabeli wieku i płci");
+      if (behaviorCriterion) positiveCriteria.push("dodatnie odpowiedzi w części B");
+      const positiveCount = positiveCriteria.length;
+      const overallPositive = positiveCount > 0;
+
+      const resultBox = document.getElementById("resultBox");
+      const status = document.getElementById("status");
+      status.className = "status " + (overallPositive ? "positive" : "negative");
+      status.textContent = overallPositive ? "Wynik całościowy dodatni wg klucza EAT-26" : "Wynik całościowy ujemny wg klucza EAT-26";
+
+      document.getElementById("totalScore").textContent = total + "/78";
+      document.getElementById("bmiValue").textContent = formatNumber(bmi, 1) + " kg/m²";
+      document.getElementById("criteriaCount").textContent = positiveCount + "/3";
+      document.getElementById("behaviorStatus").textContent = behaviorCriterion ? "tak" : "nie";
+
+      const code = document.getElementById("code").value.trim();
+      const idealWeight = getNumericInput("idealWeight");
+      const highestWeight = getNumericInput("highestWeight");
+      const lowestWeight = getNumericInput("lowestWeight");
+
+      const optionalWeights = [];
+      if (Number.isFinite(idealWeight)) optionalWeights.push("masa idealna deklarowana: " + formatNumber(idealWeight, 1) + " kg");
+      if (Number.isFinite(highestWeight)) optionalWeights.push("najwyższa masa ciała: " + formatNumber(highestWeight, 1) + " kg");
+      if (Number.isFinite(lowestWeight)) optionalWeights.push("najniższa masa ciała: " + formatNumber(lowestWeight, 1) + " kg");
+
+      let bmiSentence;
+      if (thresholds) {
+        const verySentence = veryUnder ? " BMI mieści się również w zakresie bardzo niskiej masy ciała wg tabeli klucza." : "";
+        bmiSentence = "BMI: " + formatNumber(bmi, 1) + " kg/m² (wiek: " + Math.floor(age) + " lat, płeć: " + sexText + "); próg niskiej masy ciała wg klucza dla wieku/płci: ≤" + formatNumber(thresholds.underweight, 1) + " kg/m²; kryterium BMI: " + (bmiCriterion ? "spełnione" : "niespełnione") + "." + verySentence;
+      } else {
+        bmiSentence = "BMI: " + formatNumber(bmi, 1) + " kg/m²; kryterium BMI wg tabeli klucza nieocenione z powodu wieku poza zakresem tabeli.";
+      }
+
+      const behaviorSentence = behaviorCriterion
+        ? "Część B: odpowiedzi dodatnie wg klucza: " + behaviorPositive.join("; ") + "."
+        : "Część B: nie zaznaczono zachowań spełniających progi dodatnie wg klucza."
+
+      const optionalWeightsSentence = optionalWeights.length ? " Dane dodatkowe: " + optionalWeights.join("; ") + "." : "";
+      const criteriaText = positiveCriteria.length ? positiveCriteria.join("; ") : "brak";
+
+      const note =
+        "EAT-26" + (code ? " [" + code + "]" : "") + ": wynik całkowity " + total + "/78 pkt; podskale: Dieting " + dieting + " pkt, Bulimia and Food Preoccupation " + bulimia + " pkt, Oral Control " + oral + " pkt. Kryterium punktowe wg klucza: " + (eatCriterion ? "spełnione" : "niespełnione") + " (próg ≥20 pkt). " +
+        bmiSentence + optionalWeightsSentence + " " +
+        behaviorSentence + " Utrata masy ciała ≥10 kg w ostatnich 6 miesiącach: " + (bE ? "tak" : "nie") + ". Wcześniejsze leczenie z powodu zaburzeń odżywiania: " + (bF ? "tak" : "nie") + ". " +
+        "Łącznie spełniono " + positiveCount + "/3 " + grammarCriteria(positiveCount) + " ryzyka wg klucza EAT-26 (" + criteriaText + "); " + (overallPositive ? "wynik całościowy dodatni wg klucza." : "wynik całościowy ujemny wg klucza.");
+
+      document.getElementById("note").value = note;
+      document.getElementById("copyInfo").textContent = "";
+      resultBox.classList.add("show");
+      resultBox.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+
+    async function copyNote() {
+      const note = document.getElementById("note");
+      note.select();
+      note.setSelectionRange(0, note.value.length);
+      try {
+        await navigator.clipboard.writeText(note.value);
+        document.getElementById("copyInfo").textContent = "Skopiowano formułkę do schowka.";
+      } catch (e) {
+        document.execCommand("copy");
+        document.getElementById("copyInfo").textContent = "Zaznaczono formułkę; użyj Ctrl+C, jeśli nie została automatycznie skopiowana.";
+      }
+    }
+
+    document.addEventListener("DOMContentLoaded", () => {
+      renderPartA();
+      renderPartB();
+      document.getElementById("calculateBtn").addEventListener("click", calculate);
+      document.getElementById("copyBtn").addEventListener("click", copyNote);
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        document.getElementById("resultBox").classList.remove("show");
+        document.getElementById("errorBox").classList.remove("show");
+        document.getElementById("copyInfo").textContent = "";
+      });
+    });
+  </script>
+</body>
+</html>
